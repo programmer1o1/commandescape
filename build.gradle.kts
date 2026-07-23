@@ -1,5 +1,6 @@
 plugins {
-    id("fabric-loom")
+    // Applies the obfuscated or unobfuscated Loom variant depending on the Minecraft version.
+    id("dev.kikugie.loom-back-compat")
 }
 
 repositories {
@@ -9,21 +10,26 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:${project.property("mod.mc_title")}")
-    mappings("net.fabricmc:yarn:${project.property("deps.yarn")}:v2")
+    // Minecraft ships unobfuscated from 26.1 onward, so there's no Yarn mappings to remap against.
+    if (project.hasProperty("deps.yarn")) {
+        mappings("net.fabricmc:yarn:${project.property("deps.yarn")}:v2")
+    }
+    // loom-back-compat aliases modImplementation to implementation on unobfuscated versions.
     modImplementation("net.fabricmc:fabric-loader:${project.property("deps.fabric_loader")}")
 }
 
-// Set Java compatibility based on Minecraft version
 val mcVersion = project.property("mod.mc_title").toString()
-val javaVersion = when {
-    mcVersion.startsWith("1.19") -> JavaVersion.VERSION_17
-    mcVersion.startsWith("1.20") && mcVersion < "1.20.5" -> JavaVersion.VERSION_17
-    else -> JavaVersion.VERSION_21
+val javaVersionInt = when {
+    mcVersion.startsWith("1.19") -> 17
+    mcVersion.startsWith("1.20") && mcVersion < "1.20.5" -> 17
+    mcVersion.startsWith("26.") -> 25
+    else -> 21
 }
 
 java {
-    sourceCompatibility = javaVersion
-    targetCompatibility = javaVersion
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(javaVersionInt)
+    }
 }
 
 tasks {
@@ -46,11 +52,10 @@ tasks {
     }
 
     withType<JavaCompile> {
-        options.release.set(javaVersion.majorVersion.toInt())
+        options.release.set(javaVersionInt)
     }
 }
 
-// Set the archive base name
 base {
     archivesName.set("${project.property("mod.id")}-mc${project.property("mod.mc_title")}")
 }
