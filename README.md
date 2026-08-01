@@ -6,7 +6,7 @@ A client-side Fabric mod that allows you to use backslash (\) to escape commands
 
 - Type `\/command` to send `/command` as a regular chat message
 - Works on all servers without requiring server-side installation
-- Supports Minecraft versions 1.14.4 to 1.21.4
+- Supports Minecraft versions 1.14.4 to 1.21.11
 
 ## Usage
 
@@ -21,7 +21,7 @@ Simply prefix any command with a backslash to send it as regular text:
 ./gradlew build
 
 # Build for specific version
-./gradlew :1.21.4:build
+./gradlew :1.21.11:build
 
 # Build all versions
 ./gradlew chiseledBuild
